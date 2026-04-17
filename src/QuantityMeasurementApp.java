@@ -2,14 +2,15 @@ package com.apps.quantitymeasurement;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.Objects;
 
 /**
- * UC1: Feet measurement equality
- * This class handles the logic and the verification for comparing feet measurements.
+ * UC2: Feet and Inches measurement equality
+ * This class handles separate logic for Feet and Inches and demonstrates equality checks.
  */
 public class QuantityMeasurementApp {
 
-    // --- INNER CLASS REPRESENTATION ---
+    // --- FEET INNER CLASS ---
     public static class Feet {
         private final double value;
 
@@ -19,64 +20,113 @@ public class QuantityMeasurementApp {
 
         @Override
         public boolean equals(Object obj) {
-            // 1. Reference Check
             if (this == obj) return true;
-
-            // 2. Null & Type Check
             if (obj == null || getClass() != obj.getClass()) return false;
-
-            // 3. Value Comparison (using Double.compare for precision)
             Feet feet = (Feet) obj;
-            return Double.compare(feet.value, this.value) == 0;
+            return Double.compare(feet.value, value) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(value);
         }
     }
 
-    // --- MAIN METHOD (For Demonstration) ---
-    public static void main(String[] args) {
-        Feet firstFeet = new Feet(1.0);
-        Feet secondFeet = new Feet(1.0);
+    // --- INCHES INNER CLASS ---
+    public static class Inches {
+        private final double value;
 
-        System.out.println("Comparing 1.0 ft and 1.0 ft...");
-        System.out.println("Result: " + (firstFeet.equals(secondFeet) ? "Equal" : "Not Equal"));
+        public Inches(double value) {
+            this.value = value;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) return true;
+            if (obj == null || getClass() != obj.getClass()) return false;
+            Inches inches = (Inches) obj;
+            return Double.compare(inches.value, value) == 0;
+        }
+
+        @Override
+        public int hashCode() {
+            return Objects.hash(value);
+        }
+    }
+
+    // --- DEMONSTRATION METHODS ---
+    public static void demonstrateFeetEquality() {
+        Feet f1 = new Feet(1.0);
+        Feet f2 = new Feet(1.0);
+        System.out.println("Input: 1.0 ft and 1.0 ft");
+        System.out.println("Output: Equal (" + f1.equals(f2) + ")");
+    }
+
+    public static void demonstrateInchesEquality() {
+        Inches i1 = new Inches(1.0);
+        Inches i2 = new Inches(1.0);
+        System.out.println("Input: 1.0 inch and 1.0 inch");
+        System.out.println("Output: Equal (" + i1.equals(i2) + ")");
+    }
+
+    public static void main(String[] args) {
+        demonstrateFeetEquality();
+        demonstrateInchesEquality();
     }
 }
 
 /**
- * TEST CLASS (Placed here for consolidated view)
- * Note: In a real project, this would be in QuantityMeasurementAppTest.java
+ * TEST SUITE (Included in the same file for consolidated view)
  */
 class QuantityMeasurementAppTest {
 
+    // --- Feet Tests ---
     @Test
     void testFeetEquality_SameValue() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        QuantityMeasurementApp.Feet f2 = new QuantityMeasurementApp.Feet(1.0);
-        assertEquals(f1, f2, "Two feet objects with same value should be equal");
+        assertEquals(new QuantityMeasurementApp.Feet(1.0), new QuantityMeasurementApp.Feet(1.0));
     }
 
     @Test
     void testFeetEquality_DifferentValue() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        QuantityMeasurementApp.Feet f2 = new QuantityMeasurementApp.Feet(2.0);
-        assertNotEquals(f1, f2, "Two feet objects with different values should not be equal");
+        assertNotEquals(new QuantityMeasurementApp.Feet(1.0), new QuantityMeasurementApp.Feet(2.0));
     }
 
     @Test
     void testFeetEquality_NullComparison() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        assertNotEquals(null, f1, "A feet object should not be equal to null");
-    }
-
-    @Test
-    void testFeetEquality_DifferentClass() {
-        QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        Object otherType = new Object();
-        assertNotEquals(f1, otherType, "A feet object should not be equal to a different type");
+        assertNotEquals(new QuantityMeasurementApp.Feet(1.0), null);
     }
 
     @Test
     void testFeetEquality_SameReference() {
         QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
-        assertEquals(f1, f1, "A feet object should be equal to itself (Reflexive)");
+        assertEquals(f1, f1);
+    }
+
+    // --- Inches Tests ---
+    @Test
+    void testInchesEquality_SameValue() {
+        assertEquals(new QuantityMeasurementApp.Inches(1.0), new QuantityMeasurementApp.Inches(1.0));
+    }
+
+    @Test
+    void testInchesEquality_DifferentValue() {
+        assertNotEquals(new QuantityMeasurementApp.Inches(1.0), new QuantityMeasurementApp.Inches(2.0));
+    }
+
+    @Test
+    void testInchesEquality_NullComparison() {
+        assertNotEquals(new QuantityMeasurementApp.Inches(1.0), null);
+    }
+
+    @Test
+    void testInchesEquality_DifferentClass() {
+        // This confirms that an Inch is never equal to a Foot
+        assertNotEquals(new QuantityMeasurementApp.Inches(1.0), new QuantityMeasurementApp.Feet(1.0));
+    }
+
+    @Test
+    void testInchesEquality_SameReference() {
+        QuantityMeasurementApp.Inches i1 = new QuantityMeasurementApp.Inches(1.0);
+        assertEquals(i1, i1);
     }
 }
