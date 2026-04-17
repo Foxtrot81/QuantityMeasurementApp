@@ -79,6 +79,4 @@ class QuantityMeasurementAppTest {
         QuantityMeasurementApp.Feet f1 = new QuantityMeasurementApp.Feet(1.0);
         assertEquals(f1, f1, "A feet object should be equal to itself (Reflexive)");
     }
-    //UC1
-    System.out.println("h");
 }
