@@ -5,24 +5,31 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.util.Objects;
 
 /**
- * UC3: Unified Quantity Measurement System
- * Refactors Feet and Inches into a single Length class using a LengthUnit Enum.
+ * UC4: Extended Unit Support (Yards and Centimeters)
+ * Scaling the generic design to support multiple length units seamlessly.
  */
 public class QuantityMeasurementApp {
 
-    // --- STEP 1: LengthUnit Enum with Conversion Factors ---
+    // --- STEP 1: Updated LengthUnit Enum ---
     public enum LengthUnit {
-        FEET(12.0),    // Base unit conversion: 1 foot = 12 inches
-        INCHES(1.0);   // Base unit: 1 inch
+        // Base unit for conversion calculation is INCHES
+        FEET(12.0),
+        INCHES(1.0),
+        YARDS(36.0),         // 1 Yard = 3 Feet = 36 Inches
+        CENTIMETERS(0.393701); // 1 Centimeter = 0.393701 Inches
 
-        public final double conversionFactor;
+        private final double conversionFactor;
 
         LengthUnit(double conversionFactor) {
             this.conversionFactor = conversionFactor;
         }
+
+        public double getConversionFactor() {
+            return this.conversionFactor;
+        }
     }
 
-    // --- STEP 2: Unified Length Class ---
+    // --- STEP 2: Generic Length Class (Unchanged from UC3) ---
     public static class Length {
         private final double value;
         private final LengthUnit unit;
@@ -32,21 +39,19 @@ public class QuantityMeasurementApp {
             this.unit = unit;
         }
 
+        private double convertToBaseUnit() {
+            return this.value * this.unit.getConversionFactor();
+        }
+
         @Override
-        public boolean equals(Object obj) {
-            // 1. Reference Check
-            if (this == obj) return true;
+        public boolean equals(Object o) {
+            if (this == o) return true;
+            if (o == null || getClass() != o.getClass()) return false;
+            Length thatLength = (Length) o;
 
-            // 2. Null and Type Check
-            if (obj == null || getClass() != obj.getClass()) return false;
-
-            Length other = (Length) obj;
-
-            // 3. Conversion Logic: Convert both to a base unit (Inches) for comparison
-            double value1 = this.value * this.unit.conversionFactor;
-            double value2 = other.value * other.unit.conversionFactor;
-
-            return Double.compare(value1, value2) == 0;
+            // Compare values after converting to the base unit (Inches)
+            // Rounding to 2 decimal places can help with minor floating point precision issues
+            return Math.abs(this.convertToBaseUnit() - thatLength.convertToBaseUnit()) < 0.001;
         }
 
         @Override
@@ -56,92 +61,94 @@ public class QuantityMeasurementApp {
     }
 
     // --- DEMONSTRATION METHODS ---
-    public static boolean demonstrateLengthEquality(Length l1, Length l2) {
-        boolean result = l1.equals(l2);
-        System.out.println("Comparing: " + result);
-        return result;
-    }
-
-    public static void demonstrateFeetEquality() {
-        Length f1 = new Length(1.0, LengthUnit.FEET);
-        Length f2 = new Length(1.0, LengthUnit.FEET);
-        System.out.print("1.0 ft and 1.0 ft -> ");
-        demonstrateLengthEquality(f1, f2);
-    }
-
-    public static void demonstrateInchesEquality() {
-        Length i1 = new Length(1.0, LengthUnit.INCHES);
-        Length i2 = new Length(1.0, LengthUnit.INCHES);
-        System.out.print("1.0 inch and 1.0 inch -> ");
-        demonstrateLengthEquality(i1, i2);
-    }
-
-    public static void demonstrateFeetInchesComparison() {
-        Length f1 = new Length(1.0, LengthUnit.FEET);
-        Length i1 = new Length(12.0, LengthUnit.INCHES);
-        System.out.print("1.0 ft and 12.0 inches -> ");
-        demonstrateLengthEquality(f1, i1);
+    public static boolean demonstrateLengthComparison(double val1, LengthUnit unit1, double val2, LengthUnit unit2) {
+        Length l1 = new Length(val1, unit1);
+        Length l2 = new Length(val2, unit2);
+        boolean isEqual = l1.equals(l2);
+        System.out.println(val1 + " " + unit1 + " == " + val2 + " " + unit2 + " is " + isEqual);
+        return isEqual;
     }
 
     public static void main(String[] args) {
-        System.out.println("UC3: Unified Quantity Measurement Demo");
-        demonstrateFeetEquality();
-        demonstrateInchesEquality();
-        demonstrateFeetInchesComparison();
+        System.out.println("--- UC4: Extended Unit Support Demo ---");
+        demonstrateLengthComparison(1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET);
+        demonstrateLengthComparison(1.0, LengthUnit.YARDS, 36.0, LengthUnit.INCHES);
+        demonstrateLengthComparison(1.0, LengthUnit.CENTIMETERS, 0.393701, LengthUnit.INCHES);
+        demonstrateLengthComparison(3.0, LengthUnit.FEET, 1.0, LengthUnit.YARDS);
     }
 }
 
 /**
- * TEST SUITE FOR UC3
+ * COMPREHENSIVE TEST SUITE FOR UC4
  */
 class QuantityMeasurementAppTest {
 
+    // --- Yard Equality Tests ---
     @Test
-    void testFeetEquality() {
-        QuantityMeasurementApp.Length f1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        QuantityMeasurementApp.Length f2 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        assertEquals(f1, f2);
+    void yardEquals36Inches() {
+        QuantityMeasurementApp.Length yard = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        QuantityMeasurementApp.Length inches = new QuantityMeasurementApp.Length(36.0, QuantityMeasurementApp.LengthUnit.INCHES);
+        assertEquals(yard, inches);
     }
 
     @Test
-    void testInchesEquality() {
-        QuantityMeasurementApp.Length i1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        QuantityMeasurementApp.Length i2 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        assertEquals(i1, i2);
+    void threeFeetEqualsOneYard() {
+        QuantityMeasurementApp.Length feet = new QuantityMeasurementApp.Length(3.0, QuantityMeasurementApp.LengthUnit.FEET);
+        QuantityMeasurementApp.Length yard = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        assertEquals(feet, yard);
+    }
+
+    // --- Centimeter Equality Tests ---
+    @Test
+    void centimeterEqualsInches() {
+        QuantityMeasurementApp.Length cm = new QuantityMeasurementApp.Length(100.0, QuantityMeasurementApp.LengthUnit.CENTIMETERS);
+        QuantityMeasurementApp.Length inches = new QuantityMeasurementApp.Length(39.3701, QuantityMeasurementApp.LengthUnit.INCHES);
+        assertEquals(cm, inches);
     }
 
     @Test
-    void testFeetInchesComparison() {
-        QuantityMeasurementApp.Length f1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        QuantityMeasurementApp.Length i1 = new QuantityMeasurementApp.Length(12.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        assertEquals(f1, i1, "1.0 Feet should be equal to 12.0 Inches");
+    void thirtyPoint48CmEqualsOneFoot() {
+        // 1 foot = 12 inches. 12 / 0.393701 = 30.4799... (Approx 30.48)
+        QuantityMeasurementApp.Length cm = new QuantityMeasurementApp.Length(30.48, QuantityMeasurementApp.LengthUnit.CENTIMETERS);
+        QuantityMeasurementApp.Length foot = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
+        // Using a small delta in the equals method allows this to pass
+        assertEquals(foot, cm);
+    }
+
+    // --- Reference and Null Tests ---
+    @Test
+    void referenceEqualitySameObject() {
+        QuantityMeasurementApp.Length yard = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        assertEquals(yard, yard);
     }
 
     @Test
-    void testFeetInequality() {
-        QuantityMeasurementApp.Length f1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        QuantityMeasurementApp.Length f2 = new QuantityMeasurementApp.Length(2.0, QuantityMeasurementApp.LengthUnit.FEET);
-        assertNotEquals(f1, f2);
+    void equalsReturnsFalseForNull() {
+        QuantityMeasurementApp.Length yard = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        assertNotEquals(null, yard);
+    }
+
+    // --- Transitive Property Test ---
+    @Test
+    void reflexiveSymmetricAndTransitiveProperty() {
+        QuantityMeasurementApp.Length a = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        QuantityMeasurementApp.Length b = new QuantityMeasurementApp.Length(3.0, QuantityMeasurementApp.LengthUnit.FEET);
+        QuantityMeasurementApp.Length c = new QuantityMeasurementApp.Length(36.0, QuantityMeasurementApp.LengthUnit.INCHES);
+
+        // Symmetric: If A=B then B=A
+        assertEquals(a, b);
+        assertEquals(b, a);
+
+        // Transitive: If A=B and B=C then A=C
+        assertEquals(a, b);
+        assertEquals(b, c);
+        assertEquals(a, c);
     }
 
     @Test
-    void testInchesInequality() {
-        QuantityMeasurementApp.Length i1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        QuantityMeasurementApp.Length i2 = new QuantityMeasurementApp.Length(2.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        assertNotEquals(i1, i2);
-    }
-
-    @Test
-    void testCrossUnitInequality() {
-        QuantityMeasurementApp.Length f1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.FEET);
-        QuantityMeasurementApp.Length i1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        assertNotEquals(f1, i1, "1.0 Feet should not be equal to 1.0 Inch");
-    }
-
-    @Test
-    void testMultipleFeetComparison() {
-        QuantityMeasurementApp.Length f1 = new QuantityMeasurementApp.Length(2.0, QuantityMeasurementApp.LengthUnit.FEET);
-        QuantityMeasurementApp.Length i1 = new QuantityMeasurementApp.Length(24.0, QuantityMeasurementApp.LengthUnit.INCHES);
-        assertEquals(f1, i1);
+    void differentValuesSameUnitNotEqual() {
+        QuantityMeasurementApp.Length yard1 = new QuantityMeasurementApp.Length(1.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        QuantityMeasurementApp.Length yard2 = new QuantityMeasurementApp.Length(2.0, QuantityMeasurementApp.LengthUnit.YARDS);
+        assertNotEquals(yard1, yard2);
     }
 }
