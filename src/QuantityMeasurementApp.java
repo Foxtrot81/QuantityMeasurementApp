@@ -1,21 +1,20 @@
-package com.apps.quantitymeasurement;
-
 public class QuantityMeasurementApp {
+
+    // Generic method handles Length, Weight, or any future category
+    public static <U extends IMeasurable> void demonstrate(Quantity<U> q1, Quantity<U> q2, U target) {
+        System.out.println("Adding: " + q1 + " + " + q2);
+        System.out.println("Result: " + q1.add(q2, target));
+    }
+
     public static void main(String[] args) {
-        System.out.println("--- UC9: Weight Category Demo ---");
+        // Length Example
+        Quantity<LengthUnit> f1 = new Quantity<>(1.0, LengthUnit.FEET);
+        Quantity<LengthUnit> i12 = new Quantity<>(12.0, LengthUnit.INCHES);
+        demonstrate(f1, i12, LengthUnit.FEET);
 
-        // 1. Weight Equality (Metric to Imperial)
-        QuantityWeight oneKg = new QuantityWeight(1.0, WeightUnit.KILOGRAM);
-        QuantityWeight pounds = new QuantityWeight(2.20462, WeightUnit.POUND);
-        System.out.println("1kg equals 2.204lb: " + oneKg.equals(pounds));
-
-        // 2. Weight Addition
-        QuantityWeight halfKg = new QuantityWeight(0.5, WeightUnit.KILOGRAM);
-        QuantityWeight grams500 = new QuantityWeight(500, WeightUnit.GRAM);
-        System.out.println("0.5kg + 500g: " + halfKg.add(grams500, WeightUnit.KILOGRAM));
-
-        // 3. Category Incompatibility Check
-        QuantityLength oneFoot = new QuantityLength(1.0, LengthUnit.FEET);
-        System.out.println("Does 1kg equal 1ft? " + oneKg.equals(oneFoot));
+        // Weight Example
+        Quantity<WeightUnit> kg1 = new Quantity<>(1.0, WeightUnit.KILOGRAM);
+        Quantity<WeightUnit> g1000 = new Quantity<>(1000.0, WeightUnit.GRAM);
+        demonstrate(kg1, g1000, WeightUnit.KILOGRAM);
     }
 }
