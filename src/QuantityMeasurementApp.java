@@ -3,12 +3,11 @@ package com.apps.quantitymeasurement;
 import java.util.Objects;
 
 /**
- * UC5: Unit-to-Unit Conversion API
- * Provides explicit conversion operations and demonstrates Method Overloading.
+ * UC6: Addition of Two Length Units
+ * Implements cross-unit arithmetic while maintaining immutability.
  */
 public class QuantityMeasurementApp {
 
-    // --- STEP 1: LengthUnit Enum (Same as UC4) ---
     public enum LengthUnit {
         FEET(12.0),
         INCHES(1.0),
@@ -26,36 +25,38 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // --- STEP 2: Enhanced Length Class ---
     public static class Length {
         private final double value;
         private final LengthUnit unit;
 
         public Length(double value, LengthUnit unit) {
             if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Value must be a finite number");
+                throw new IllegalArgumentException("Value must be finite");
             }
             this.value = value;
             this.unit = Objects.requireNonNull(unit, "Unit cannot be null");
         }
 
         /**
-         * Instance method to convert this length to a new unit.
-         * Returns a new Length object (Immutability).
+         * Instance method: Adds another Length to the current one.
+         * The result is expressed in the unit of the first operand (this).
          */
-        public Length convertTo(LengthUnit targetUnit) {
-            double convertedValue = QuantityMeasurementApp.convert(this.value, this.unit, targetUnit);
-            return new Length(convertedValue, targetUnit);
+        public Length add(Length other) {
+            Objects.requireNonNull(other, "Operand cannot be null");
+            double sumInBaseUnit = (this.value * this.unit.getConversionFactor()) +
+                    (other.value * other.unit.getConversionFactor());
+
+            double finalValue = sumInBaseUnit / this.unit.getConversionFactor();
+            return new Length(finalValue, this.unit);
         }
 
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
             if (o == null || getClass() != o.getClass()) return false;
-            Length that = (Length) o;
-            // Equality check with epsilon for floating point precision
+            Length length = (Length) o;
             return Math.abs((this.value * this.unit.conversionFactor) -
-                    (that.value * that.unit.conversionFactor)) < 0.001;
+                    (length.value * length.unit.conversionFactor)) < 0.01;
         }
 
         @Override
@@ -64,41 +65,23 @@ public class QuantityMeasurementApp {
         }
     }
 
-    // --- STEP 3: Static Conversion API ---
-    /**
-     * Centralized conversion logic: (Value * SourceFactor) / TargetFactor
-     */
-    public static double convert(double value, LengthUnit source, LengthUnit target) {
-        if (!Double.isFinite(value)) throw new IllegalArgumentException("Invalid value");
-        Objects.requireNonNull(source);
-        Objects.requireNonNull(target);
+    // --- STATIC API METHODS ---
 
-        return (value * source.getConversionFactor()) / target.getConversionFactor();
+    public static Length add(Length l1, Length l2) {
+        return l1.add(l2);
     }
 
-    // --- STEP 4: Method Overloading for Demonstration ---
-
-    // Overload 1: Raw values
-    public static void demonstrateLengthConversion(double value, LengthUnit from, LengthUnit to) {
-        double result = convert(value, from, to);
-        System.out.printf("Convert: %.2f %s -> %.4f %s%n", value, from, result, to);
-    }
-
-    // Overload 2: Using Length object
-    public static void demonstrateLengthConversion(Length length, LengthUnit to) {
-        Length converted = length.convertTo(to);
-        System.out.println("Object Convert: " + length + " -> " + converted);
+    public static void demonstrateAddition(double v1, LengthUnit u1, double v2, LengthUnit u2) {
+        Length l1 = new Length(v1, u1);
+        Length l2 = new Length(v2, u2);
+        Length result = l1.add(l2);
+        System.out.println("Input: " + l1 + " + " + l2 + " | Output: " + result);
     }
 
     public static void main(String[] args) {
-        System.out.println("--- UC5: Unit Conversion API Demo ---");
-
-        // Testing Overload 1
-        demonstrateLengthConversion(1.0, LengthUnit.FEET, LengthUnit.INCHES);
-        demonstrateLengthConversion(3.0, LengthUnit.YARDS, LengthUnit.FEET);
-
-        // Testing Overload 2
-        Length myYard = new Length(1.0, LengthUnit.YARDS);
-        demonstrateLengthConversion(myYard, LengthUnit.INCHES);
+        System.out.println("--- UC6: Length Addition Demo ---");
+        demonstrateAddition(1.0, LengthUnit.FEET, 12.0, LengthUnit.INCHES); // Result: 2.0 Feet
+        demonstrateAddition(12.0, LengthUnit.INCHES, 1.0, LengthUnit.FEET); // Result: 24.0 Inches
+        demonstrateAddition(1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET);   // Result: 2.0 Yards
     }
 }
