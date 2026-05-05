@@ -3,8 +3,8 @@ package com.apps.quantitymeasurement;
 import java.util.Objects;
 
 /**
- * UC6: Addition of Two Length Units
- * Implements cross-unit arithmetic while maintaining immutability.
+ * UC7: Addition with Target Unit Specification
+ * Demonstrates Method Overloading and Private Utility methods for clean API design.
  */
 public class QuantityMeasurementApp {
 
@@ -30,24 +30,35 @@ public class QuantityMeasurementApp {
         private final LengthUnit unit;
 
         public Length(double value, LengthUnit unit) {
-            if (!Double.isFinite(value)) {
-                throw new IllegalArgumentException("Value must be finite");
-            }
+            if (!Double.isFinite(value)) throw new IllegalArgumentException("Invalid value");
             this.value = value;
             this.unit = Objects.requireNonNull(unit, "Unit cannot be null");
         }
 
-        /**
-         * Instance method: Adds another Length to the current one.
-         * The result is expressed in the unit of the first operand (this).
-         */
+        // --- UC6: Implicit addition (defaults to this.unit) ---
         public Length add(Length other) {
-            Objects.requireNonNull(other, "Operand cannot be null");
-            double sumInBaseUnit = (this.value * this.unit.getConversionFactor()) +
-                    (other.value * other.unit.getConversionFactor());
+            return add(this, other, this.unit);
+        }
 
-            double finalValue = sumInBaseUnit / this.unit.getConversionFactor();
-            return new Length(finalValue, this.unit);
+        // --- UC7: Explicit addition (overloaded) ---
+        public static Length add(Length l1, Length l2, LengthUnit targetUnit) {
+            Objects.requireNonNull(l1, "First operand is null");
+            Objects.requireNonNull(l2, "Second operand is null");
+            Objects.requireNonNull(targetUnit, "Target unit is null");
+
+            return performAddition(l1, l2, targetUnit);
+        }
+
+        /**
+         * Private helper to centralize math and conversion.
+         * Ensures consistency and follows DRY.
+         */
+        private static Length performAddition(Length l1, Length l2, LengthUnit target) {
+            double sumInBaseUnit = (l1.value * l1.unit.getConversionFactor()) +
+                    (l2.value * l2.unit.getConversionFactor());
+
+            double resultValue = sumInBaseUnit / target.getConversionFactor();
+            return new Length(resultValue, target);
         }
 
         @Override
@@ -55,33 +66,29 @@ public class QuantityMeasurementApp {
             if (this == o) return true;
             if (o == null || getClass() != o.getClass()) return false;
             Length length = (Length) o;
+            // Use epsilon of 0.01 for floating point comparison
             return Math.abs((this.value * this.unit.conversionFactor) -
                     (length.value * length.unit.conversionFactor)) < 0.01;
         }
 
         @Override
         public String toString() {
-            return String.format("%.2f %s", value, unit);
+            return String.format("%.3f %s", value, unit);
         }
     }
 
-    // --- STATIC API METHODS ---
-
-    public static Length add(Length l1, Length l2) {
-        return l1.add(l2);
-    }
-
-    public static void demonstrateAddition(double v1, LengthUnit u1, double v2, LengthUnit u2) {
-        Length l1 = new Length(v1, u1);
-        Length l2 = new Length(v2, u2);
-        Length result = l1.add(l2);
-        System.out.println("Input: " + l1 + " + " + l2 + " | Output: " + result);
-    }
-
     public static void main(String[] args) {
-        System.out.println("--- UC6: Length Addition Demo ---");
-        demonstrateAddition(1.0, LengthUnit.FEET, 12.0, LengthUnit.INCHES); // Result: 2.0 Feet
-        demonstrateAddition(12.0, LengthUnit.INCHES, 1.0, LengthUnit.FEET); // Result: 24.0 Inches
-        demonstrateAddition(1.0, LengthUnit.YARDS, 3.0, LengthUnit.FEET);   // Result: 2.0 Yards
+        System.out.println("--- UC7: Explicit Target Unit Addition Demo ---");
+
+        Length f1 = new Length(1.0, LengthUnit.FEET);
+        Length i12 = new Length(12.0, LengthUnit.INCHES);
+
+        // Result in Yards
+        Length resultYards = Length.add(f1, i12, LengthUnit.YARDS);
+        System.out.println("1ft + 12in (Target Yards) -> " + resultYards); // ~0.667 Yards
+
+        // Result in Inches
+        Length resultInches = Length.add(f1, i12, LengthUnit.INCHES);
+        System.out.println("1ft + 12in (Target Inches) -> " + resultInches); // 24.000 Inches
     }
 }
